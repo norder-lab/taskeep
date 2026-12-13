@@ -1,20 +1,27 @@
 use chrono::{Local, DateTime};
+use serde::{Deserialize, Serialize};
+use std::fs::{File, OpenOptions};
+use std::io::{BufRead, BufReader, BufWriter, Write};
+use std::io::prelude::*;
 
-pub struct Data {
+#[derive(Serialize)]
+pub struct Task {
     id: usize,
     done: bool,
     content: String,
     at: DateTime<Local>
 }
 
-pub fn crate_file() {
-    // TODO: taskeep.jsonlをカレント直下に作成するが、すでに存在していたら作成しない
-}
-
-pub fn add(content: String, timestamp) -> Result<(), String> {
-    // TODO: ファイルがなければファイルが見つかりませんとエラー出す
-    // TODO: jsonlにデータを追加(データ形式は仕様書参照)
-    // TODO: timestampはchronoで、仕様書と同じ形式でなくても可
+pub fn add(content: String) -> Result<(), String> {
+    let task: Task = Task {
+        id: 0,
+        done: false,
+        content: content,
+        at: Local::now(),
+    };
+    let mut file = OpenOptions::new().create(true).append(true).open("./taskeep.jsonl").map_err(|e| e.to_string())?;
+    serde_json::to_writer(&mut file, &task).map_err(|e| e.to_string())?;
+    writeln!(&mut file).map_err(|e| e.to_string())?;
     Ok(())
 }
 
@@ -26,11 +33,11 @@ pub fn del(id: usize) -> Result<(), String> {
 
 pub fn get() -> Result<(), String> {
     // TODO: ファイルがなければファイルが見つかりませんとエラー出す
-    // TODO: jsonlから対象idのものを返す
+    // TODO: jsonlから構造体リストを返す
     Ok(())
 }
 
-pub fn done() -> Result<(), String> {
+pub fn done(id: usize) -> Result<(), String> {
     // TODO: ファイルがなければファイルが見つかりませんとエラー出す
     // TODO: jsonlから対象idのもののdoneをtrueに変更
     Ok(())
