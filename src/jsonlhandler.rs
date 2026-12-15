@@ -14,9 +14,10 @@ pub struct Task {
 pub fn add(content: &str) -> Result<(), String> {
     let jfile: JsonlFile = JsonlFile::new("./taskeep.jsonl");
 
-    // タスクを読み込むが、なかったらそれで良い
+    // ファイルを読み込むが、なかったら空ベクタ
     let tasks: Vec<Task> = get().unwrap_or_default();
 
+    // 最大のidを探す
     let max_val: usize = tasks.iter().map(|t| t.id).max().unwrap_or(0);
 
     let task: Task = Task {
@@ -26,7 +27,8 @@ pub fn add(content: &str) -> Result<(), String> {
         at: Local::now(),
     };
 
-    jfile.add(&[task]).unwrap();
+    if jfile.add(&[task]).is_err() { return Err("ファイルへの追記に失敗しました".to_string()); };
+
     Ok(())
 }
 
