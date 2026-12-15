@@ -34,8 +34,17 @@ pub fn add(content: &str) -> Result<(), String> {
 
 pub fn del(id: usize) -> Result<(), String> {
     let jfile: JsonlFile = JsonlFile::new("./taskeep.jsonl");
-    // TODO: ファイルがなければファイルが見つかりませんとエラー出す
-    // TODO: jsonlから対象idのものを削除する
+
+    let mut tasks: Vec<Task> = get()?;
+
+    if let Some(t) = tasks.iter().find(|t| t.id == id) {
+        tasks.remove(t.id);
+    } else {
+        return Err(format!("対象id( {} )が見つかりませんでした", id).to_string());
+    }
+
+    if jfile.write(&tasks).is_err() { return Err("タスクの更新に失敗しました".to_string()) };
+
     Ok(())
 }
 
@@ -49,7 +58,16 @@ pub fn get() -> Result<Vec<Task>, String> {
 
 pub fn done(id: usize) -> Result<(), String> {
     let jfile: JsonlFile = JsonlFile::new("./taskeep.jsonl");
-    // TODO: ファイルがなければファイルが見つかりませんとエラー出す
-    // TODO: jsonlから対象idのもののdoneをtrueに変更
+
+    let mut tasks: Vec<Task> = get()?;
+
+    if let Some(t) = tasks.iter_mut().find(|t| t.id == id) {
+        t.done = true;
+    } else {
+        return Err(format!("対象id( {} )が見つかりませんでした", id).to_string())
+    }
+
+    if jfile.write(&tasks).is_err() { return Err("タスクの更新に失敗しました".to_string()) };
+
     Ok(())
 }

@@ -47,7 +47,6 @@ pub fn help() {
 pub fn add(args: Vec<String>) -> Result<(), String>{
     if args.is_empty() { return Err("Contents is None".to_string()) }
 
-    // TODO: jsonlに追加処理
     jsonlhandler::add(&args[0])?;
 
     Ok(())
