@@ -30,10 +30,10 @@ pub fn run_command(cmd: Command, args: Vec<String>) -> Result<(), String> {
     match cmd {
         Command::Help => { help() },
         Command::Add => { add(args)? },
-        Command::List => { list() },
-        Command::All => { all() },
-        Command::Done => { done(args) },
-        Command::Del => { del(args) },
+        Command::List => { list()? },
+        Command::All => { all()? },
+        Command::Done => { done(args)? },
+        Command::Del => { del(args)? },
         Command::Edit => { edit() },
     }
     Ok(())
@@ -52,28 +52,58 @@ pub fn add(args: Vec<String>) -> Result<(), String>{
     Ok(())
 }
 
-pub fn list() {
-    // TODO: jsonlから取得して表示(done==falseのみ)
+pub fn list() -> Result<(), String> {
+    let tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
+    println!(" id   content");
+    println!("────────────────────────────────────────────────────────────────────────");
+    for task in tasks {
+        if !task.done {
+            println!(" {:<4} {}", task.id, task.content);
+        }
+    }
+    Ok(())
 }
 
-pub fn all() {
-    // TODO: jsonlから取得して表示
+pub fn all() -> Result<(), String> {
+    let tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
+    println!(" id   content");
+    println!("────────────────────────────────────────────────────────────────────────");
+    for task in tasks {
+        println!(" {:<4} {}", task.id, task.content);
+    }
+    Ok(())
 }
 
-pub fn done(args: Vec<String>) {
+pub fn done(args: Vec<String>) -> Result<(), String> {
     if args.is_empty() {
         // TODO: pickuiを利用して開く(選択されたらdoneする)
+        let tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
     } else {
-        // TODO: 対象idを全てdoneにする
+        for arg in args {
+            if let Ok(id) = arg.parse::<usize>() {
+                jsonlhandler::done(id)?;
+                println!(" {:<4} {} : ", task.id, task.content);
+            } else {
+                return Err(format!("{} は数値ではありません", arg).to_string())
+            };
+        }
     }
+    Ok(())
 }
 
-pub fn del(args: Vec<String>) {
+pub fn del(args: Vec<String>) -> Result<(), String> {
     if args.is_empty() {
         // TODO: pickuiを利用して開く(選択されたらdelする)
     } else {
-        // TODO: 対象idを全てdelする
+        for arg in args {
+            if let Ok(id) = arg.parse::<usize>() {
+                jsonlhandler::del(id)?;
+            } else {
+                return Err(format!("{} は数値ではありません", arg).to_string())
+            };
+        }
     }
+    Ok(())
 }
 
 pub fn edit() {

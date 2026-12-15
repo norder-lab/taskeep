@@ -4,10 +4,10 @@ use serde::{Serialize, Deserialize};
 
 #[derive(Serialize, Deserialize)]
 pub struct Task {
-    id: usize,
-    done: bool,
-    content: String,
-    at: DateTime<Local>
+    pub id: usize,
+    pub done: bool,
+    pub content: String,
+    pub at: DateTime<Local>
 }
 
 
