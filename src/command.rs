@@ -1,4 +1,4 @@
-use crate::jsonl::*;
+use crate::jsonlhandler;
 
 #[derive(Debug)]
 pub enum Command {

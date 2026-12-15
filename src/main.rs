@@ -1,7 +1,7 @@
 use std::env;
 
 mod command;
-mod jsonl;
+mod jsonlhandler;
 use crate::command::*;
 
 fn main() {

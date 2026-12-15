@@ -1,8 +1,8 @@
 use chrono::{Local, DateTime};
 use jellie::{Error, JsonlFile}; 
-use serde::{Deserialize, Serialize};
+use serde::{Serialize, Deserialize};
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 pub struct Task {
     id: usize,
     done: bool,
@@ -11,16 +11,21 @@ pub struct Task {
 }
 
 
-pub fn add(content: String) -> Result<(), String> {
+pub fn add(content: &str) -> Result<(), String> {
     let jfile: JsonlFile = JsonlFile::new("./taskeep.jsonl");
-    // TEST:
-    let task: Vec<Task> = vec![Task {
-        id: 0,
+
+    let tasks: Vec<Task> = get()?;
+
+    let max_val: usize = tasks.iter().map(|t| t.id).max().unwrap_or(0);
+
+    let task: Task = Task {
+        id: max_val + 1,
         done: false,
-        content: content,
+        content: content.to_string(),
         at: Local::now(),
-    }];
-    jfile.add(&task);
+    };
+
+    jfile.add(&[task]).unwrap();
     Ok(())
 }
 
@@ -31,11 +36,12 @@ pub fn del(id: usize) -> Result<(), String> {
     Ok(())
 }
 
-pub fn get() -> Result<(), String> {
+pub fn get() -> Result<Vec<Task>, String> {
     let jfile: JsonlFile = JsonlFile::new("./taskeep.jsonl");
-    // TODO: ファイルがなければファイルが見つかりませんとエラー出す
-    // TODO: jsonlから構造体リストを返す
-    Ok(())
+    match jfile.get::<Task>() {
+        Ok(tasks) => Ok(tasks),
+        Err(_) => Err("ファイルの読み込みに失敗しました".to_string()),
+    }
 }
 
 pub fn done(id: usize) -> Result<(), String> {
