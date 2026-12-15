@@ -45,9 +45,10 @@ pub fn help() {
 }
 
 pub fn add(args: Vec<String>) -> Result<(), String>{
-    if args.len() < 1 { return Err("Contents is None".to_string()) }
+    if args.is_empty() { return Err("Contents is None".to_string()) }
 
     // TODO: jsonlに追加処理
+    jsonlhandler::add(&args[0])?;
 
     Ok(())
 }
@@ -61,7 +62,7 @@ pub fn all() {
 }
 
 pub fn done(args: Vec<String>) {
-    if args.len() < 1 {
+    if args.is_empty() {
         // TODO: pickuiを利用して開く(選択されたらdoneする)
     } else {
         // TODO: 対象idを全てdoneにする
@@ -69,7 +70,7 @@ pub fn done(args: Vec<String>) {
 }
 
 pub fn del(args: Vec<String>) {
-    if args.len() < 1 {
+    if args.is_empty() {
         // TODO: pickuiを利用して開く(選択されたらdelする)
     } else {
         // TODO: 対象idを全てdelする
