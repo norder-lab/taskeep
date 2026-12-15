@@ -14,7 +14,8 @@ pub struct Task {
 pub fn add(content: &str) -> Result<(), String> {
     let jfile: JsonlFile = JsonlFile::new("./taskeep.jsonl");
 
-    let tasks: Vec<Task> = get()?;
+    // タスクを読み込むが、なかったらそれで良い
+    let tasks: Vec<Task> = get().unwrap_or_default();
 
     let max_val: usize = tasks.iter().map(|t| t.id).max().unwrap_or(0);
 
