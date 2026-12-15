@@ -1,8 +1,6 @@
 use chrono::{Local, DateTime};
+use jellie::{Error, JsonlFile}; 
 use serde::{Deserialize, Serialize};
-use std::fs::{File, OpenOptions};
-use std::io::{BufRead, BufReader, BufWriter, Write};
-use std::io::prelude::*;
 
 #[derive(Serialize)]
 pub struct Task {
@@ -12,32 +10,36 @@ pub struct Task {
     at: DateTime<Local>
 }
 
+
 pub fn add(content: String) -> Result<(), String> {
-    let task: Task = Task {
+    let jfile: JsonlFile = JsonlFile::new("./taskeep.jsonl");
+    // TEST:
+    let task: Vec<Task> = vec![Task {
         id: 0,
         done: false,
         content: content,
         at: Local::now(),
-    };
-    let mut file = OpenOptions::new().create(true).append(true).open("./taskeep.jsonl").map_err(|e| e.to_string())?;
-    serde_json::to_writer(&mut file, &task).map_err(|e| e.to_string())?;
-    writeln!(&mut file).map_err(|e| e.to_string())?;
+    }];
+    jfile.add(&task);
     Ok(())
 }
 
 pub fn del(id: usize) -> Result<(), String> {
+    let jfile: JsonlFile = JsonlFile::new("./taskeep.jsonl");
     // TODO: ファイルがなければファイルが見つかりませんとエラー出す
     // TODO: jsonlから対象idのものを削除する
     Ok(())
 }
 
 pub fn get() -> Result<(), String> {
+    let jfile: JsonlFile = JsonlFile::new("./taskeep.jsonl");
     // TODO: ファイルがなければファイルが見つかりませんとエラー出す
     // TODO: jsonlから構造体リストを返す
     Ok(())
 }
 
 pub fn done(id: usize) -> Result<(), String> {
+    let jfile: JsonlFile = JsonlFile::new("./taskeep.jsonl");
     // TODO: ファイルがなければファイルが見つかりませんとエラー出す
     // TODO: jsonlから対象idのもののdoneをtrueに変更
     Ok(())
