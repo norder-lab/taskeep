@@ -1,4 +1,5 @@
 use crate::jsonlhandler;
+use pickui::{MenuOptions,MenuOutcome,SelectKey};
 
 #[derive(Debug)]
 pub enum Command {
@@ -76,13 +77,13 @@ pub fn all() -> Result<(), String> {
 
 pub fn done(args: Vec<String>) -> Result<(), String> {
     if args.is_empty() {
-        // TODO: pickuiを利用して開く(選択されたらdoneする)
         let tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
+        let id = match pickui(tasks) { Some(i) => i, _ => return Ok(()) };
+        jsonlhandler::done(id)?;
     } else {
         for arg in args {
             if let Ok(id) = arg.parse::<usize>() {
                 jsonlhandler::done(id)?;
-                println!(" {:<4} {} : ", task.id, task.content);
             } else {
                 return Err(format!("{} は数値ではありません", arg).to_string())
             };
@@ -93,7 +94,9 @@ pub fn done(args: Vec<String>) -> Result<(), String> {
 
 pub fn del(args: Vec<String>) -> Result<(), String> {
     if args.is_empty() {
-        // TODO: pickuiを利用して開く(選択されたらdelする)
+        let tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
+        let id = match pickui(tasks) { Some(i) => i, _ => return Ok(()) };
+        jsonlhandler::del(id)?;
     } else {
         for arg in args {
             if let Ok(id) = arg.parse::<usize>() {
@@ -110,38 +113,16 @@ pub fn edit() {
     // TODO: 標準のエディタでjsonlを開く
 }
 
-/*
+// Taskベクタを受け取り、選択したidを返す
+fn pickui(tasks: Vec<jsonlhandler::Task>) -> Option<usize> {
+    let options = MenuOptions {
+        title:"Tasks".to_string(),
+        items:tasks.iter().map(|t| format!("[{:>3}] {}", t.id, t.content).to_string()).collect(),
+        enable_command_mode:false,
+    };
 
-## pickuiの基本的な使い方
-
-MenuOptions を生成して pickui::run_menu を呼び出し,返却された MenuOutcome を分岐処理します.
-
-usepickui::{MenuOptions,MenuOutcome,SelectKey};
-
-fnmain()->std::io::Result<()>{
-    letoptions=MenuOptions{
-    title:"Selectanitem".to_string(),
-    items:vec![
-        "Apple".to_string(),
-        "Banana".to_string(),
-        "Cherry".to_string(),
-    ],
-    enable_command_mode:true,
-};
-
-matchpickui::run_menu(options)?{
-    MenuOutcome::Selected{index,key}=>{
-        letaction=matchkey{
-            SelectKey::LowerO=>"opened",
-            SelectKey::UpperO=>"openedinaltmode",
-        };
-        println!("Item{}{}",index,action);
+    match pickui::run_menu(options).unwrap() {
+        MenuOutcome::Selected{index, ..} => Some(tasks[index].id),
+        pickui::MenuOutcome::Command(_) | pickui::MenuOutcome::Cancelled => None,
     }
-    MenuOutcome::Command(args)=>println!("Command:{:?}",args),
-    MenuOutcome::Cancelled=>println!("Cancelled"),
 }
-
-Ok(())
-}
-
-*/

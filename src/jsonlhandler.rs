@@ -37,12 +37,11 @@ pub fn del(id: usize) -> Result<(), String> {
 
     let mut tasks: Vec<Task> = get()?;
 
-    if let Some(t) = tasks.iter().find(|t| t.id == id) {
-        tasks.remove(t.id);
+    if let Some(pos) = tasks.iter().position(|t| t.id == id) {
+        tasks.remove(pos);
     } else {
-        return Err(format!("対象id( {} )が見つかりませんでした", id).to_string());
+        return Err(format!("対象id( {} )が見つかりませんでした", id));
     }
-
     if jfile.write(&tasks).is_err() { return Err("タスクの更新に失敗しました".to_string()) };
 
     Ok(())
