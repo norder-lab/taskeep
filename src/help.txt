@@ -1,0 +1,21 @@
+taskeep (tsk) - カレントディレクトリの taskeep.jsonl でタスクを管理するCLI
+
+USAGE:
+    tsk <COMMAND> [ARGS]
+
+COMMANDS:
+    add <TEXT>      タスクを追加する (taskeep.jsonl がなければ新規作成)
+    list            すべてのタスクを一覧表示する
+    done [ID...]    タスクを完了にする (引数なしで pickui を起動 / oキーで確定)
+    del [ID...]     タスクを削除する (引数なしで pickui を起動 / oキーで確定)
+    edit            taskeep.jsonl をエディタで直接開く
+    help            このヘルプを表示する
+
+EXAMPLES:
+    tsk add "レポートを書く"
+    tsk list
+    tsk done
+    tsk done 1 2
+    tsk del
+    tsk del 3 4
+    tsk edit

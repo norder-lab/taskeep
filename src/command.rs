@@ -40,9 +40,12 @@ pub fn run_command(cmd: Command, args: Vec<String>) -> Result<(), String> {
     Ok(())
 }
 
-// TODO: ヘルプを書く
+// コンパイル時にヘルプファイルを取り込む
+const HELP: &str = include_str!("help.txt");
+
+// ヘルプコマンド
 pub fn help() {
-    println!("this is help");
+    println!("{}", HELP);
 }
 
 fn add(args: Vec<String>) -> Result<(), String>{
