@@ -59,10 +59,11 @@ fn add(args: Vec<String>) -> Result<(), String>{
 
 fn list() -> Result<(), String> {
     let tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
-    println!(" id : content");
-    println!("────────────────────────────────────────────────────────────────────────");
+    println!("ID  CHECK TASK");
+    println!("-------------------------");
     for task in tasks {
-        println!(" {:<3}: {}", task.id, task.content);
+        let done = if task.done { "x" } else { " " };
+        println!("{:<3}  [{}]  {}", task.id, done, task.content);
     }
     Ok(())
 }
