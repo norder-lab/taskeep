@@ -11,4 +11,6 @@ edit = "0.1.5"
 jellie = { git = "https://github.com/norder-lab/jellie" }
 pickui = { git = "https://github.com/norder-lab/pickui" }
 
-
+[[bin]]
+name = "tsk"
+path = "src/main.rs"
