@@ -1,5 +1,10 @@
-use crate::jsonlhandler;
+use std::path::Path;
+
+use edit;
+
 use pickui::{MenuOptions,MenuOutcome,SelectKey};
+
+use crate::jsonlhandler;
 
 #[derive(Debug)]
 pub enum Command {
@@ -35,7 +40,7 @@ pub fn run_command(cmd: Command, args: Vec<String>) -> Result<(), String> {
         Command::All => { all()? },
         Command::Done => { done(args)? },
         Command::Del => { del(args)? },
-        Command::Edit => { edit() },
+        Command::Edit => { data_edit()? },
     }
     Ok(())
 }
@@ -109,8 +114,11 @@ pub fn del(args: Vec<String>) -> Result<(), String> {
     Ok(())
 }
 
-pub fn edit() {
-    // TODO: 標準のエディタでjsonlを開く
+pub fn data_edit() -> Result<(), String> {
+    if edit::edit_file(Path::new("./taskeep.jsonl")).is_err() {
+        return Err("ファイルをエディタで開けませんでした".to_string());
+    }
+    Ok(())
 }
 
 // Taskベクタを受け取り、選択したidを返す

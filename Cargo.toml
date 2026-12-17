@@ -5,7 +5,10 @@ edition = "2024"
 
 [dependencies]
 chrono = { version = "0.4.46", features = ["serde"] }
+serde = { version = "1.0.163", features = ["derive"] }
+edit = "0.1.5"
 
 jellie = { git = "https://github.com/norder-lab/jellie" }
-serde = { version = "1.0.163", features = ["derive"] }
 pickui = { git = "https://github.com/norder-lab/pickui" }
+
+
