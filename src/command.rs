@@ -11,7 +11,6 @@ pub enum Command {
     Help,
     Add,
     List,
-    All,
     Done,
     Del,
     Edit
@@ -23,7 +22,6 @@ pub fn get_command(arg: &str) -> Result<Command, String> {
         "help" => { Ok(Command::Help) }
         "add" => { Ok(Command::Add) },
         "list" => { Ok(Command::List) },
-        "all" => { Ok(Command::All) },
         "done" => { Ok(Command::Done) },
         "del" => { Ok(Command::Del) },
         "edit" => { Ok(Command::Edit) },
@@ -37,7 +35,6 @@ pub fn run_command(cmd: Command, args: Vec<String>) -> Result<(), String> {
         Command::Help => { help() },
         Command::Add => { add(args)? },
         Command::List => { list()? },
-        Command::All => { all()? },
         Command::Done => { done(args)? },
         Command::Del => { del(args)? },
         Command::Edit => { data_edit()? },
@@ -60,18 +57,6 @@ pub fn add(args: Vec<String>) -> Result<(), String>{
 }
 
 pub fn list() -> Result<(), String> {
-    let tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
-    println!(" id   content");
-    println!("────────────────────────────────────────────────────────────────────────");
-    for task in tasks {
-        if !task.done {
-            println!(" {:<4} {}", task.id, task.content);
-        }
-    }
-    Ok(())
-}
-
-pub fn all() -> Result<(), String> {
     let tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
     println!(" id   content");
     println!("────────────────────────────────────────────────────────────────────────");
