@@ -70,7 +70,8 @@ fn list() -> Result<(), String> {
 
 fn done(mut args: Vec<String>) -> Result<(), String> {
     if args.is_empty() {
-        let tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
+        let mut tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
+        tasks.retain(|t| !t.done);
         match pickui(&tasks) {
             Some(id) => args.push(id.to_string()),
             _ => return Ok(()),
@@ -119,7 +120,7 @@ fn data_edit() -> Result<(), String> {
 fn pickui(tasks: &[jsonlhandler::Task]) -> Option<usize> {
     let options = MenuOptions {
         title:"Tasks".to_string(),
-        items:tasks.iter().map(|t| format!("{:<3}: {}", t.id, t.content)).collect(),
+        items:tasks.iter().map(|t| format!("{:<3} {}", t.id, t.content)).collect(),
         enable_command_mode:false,
     };
 
