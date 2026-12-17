@@ -12,11 +12,12 @@ fn main() {
 }
 
 fn run(args: Vec<String>) -> Result<(), String> {
-    // 引数が存在したらコマンドをCommandに変換して格納
+    // 引数が存在しなかったらhelpを実行
     if args.len() <= 1 { 
         command::help();
-        return Ok(()) // HACK: OKなのちょっと気持ち悪い
+        return Ok(())
     }
+
     let cmd: Command = get_command(&args[1])?;
 
     // 引数があったら格納(なかった場合どうなるの？)

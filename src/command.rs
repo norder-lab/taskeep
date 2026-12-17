@@ -1,8 +1,6 @@
 use std::path::Path;
 
-use edit;
-
-use pickui::{MenuOptions,MenuOutcome,SelectKey};
+use pickui::{MenuOptions, MenuOutcome};
 
 use crate::jsonlhandler;
 
@@ -19,13 +17,13 @@ pub enum Command {
 // 文字列から対応したEnumを返す
 pub fn get_command(arg: &str) -> Result<Command, String> {
     match arg {
-        "help" => { Ok(Command::Help) }
-        "add" => { Ok(Command::Add) },
-        "list" => { Ok(Command::List) },
-        "done" => { Ok(Command::Done) },
-        "del" => { Ok(Command::Del) },
-        "edit" => { Ok(Command::Edit) },
-        _ => { Err("Command Not Found".to_string()) }
+        "help" => Ok(Command::Help),
+        "add" => Ok(Command::Add),
+        "list" => Ok(Command::List),
+        "done" => Ok(Command::Done),
+        "del" => Ok(Command::Del),
+        "edit" => Ok(Command::Edit),
+        _ => Err("command is not found".to_string()),
     }
 }
 
@@ -47,8 +45,8 @@ pub fn help() {
     println!("this is help");
 }
 
-pub fn add(args: Vec<String>) -> Result<(), String>{
-    if args.is_empty() { return Err("Contents is None".to_string()) }
+fn add(args: Vec<String>) -> Result<(), String>{
+    if args.is_empty() { return Err("contents is none".to_string()) }
 
     jsonlhandler::add(&args[0])?;
     println!("タスクに [{}] を追加しました", args[0]);
@@ -56,21 +54,23 @@ pub fn add(args: Vec<String>) -> Result<(), String>{
     Ok(())
 }
 
-pub fn list() -> Result<(), String> {
+fn list() -> Result<(), String> {
     let tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
-    println!(" id   content");
+    println!(" id : content");
     println!("────────────────────────────────────────────────────────────────────────");
     for task in tasks {
-        println!(" {:<4} {}", task.id, task.content);
+        println!(" {:<3}: {}", task.id, task.content);
     }
     Ok(())
 }
 
-pub fn done(mut args: Vec<String>) -> Result<(), String> {
+fn done(mut args: Vec<String>) -> Result<(), String> {
     if args.is_empty() {
         let tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
-        let id = match pickui(&tasks) { Some(i) => i, _ => return Ok(()) };
-        args.push(id.to_string());
+        match pickui(&tasks) {
+            Some(id) => args.push(id.to_string()),
+            _ => return Ok(()),
+        };
     }
 
     for arg in args {
@@ -78,17 +78,19 @@ pub fn done(mut args: Vec<String>) -> Result<(), String> {
             let task = jsonlhandler::done(id)?;
             println!("タスク [{}] を完了しました", task.content);
         } else {
-            return Err(format!("{} は数値ではありません", arg).to_string())
+            return Err(format!("{} は数値ではありません", arg))
         };
     }
     Ok(())
 }
 
-pub fn del(mut args: Vec<String>) -> Result<(), String> {
+fn del(mut args: Vec<String>) -> Result<(), String> {
     if args.is_empty() {
         let tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
-        let id = match pickui(&tasks) { Some(i) => i, _ => return Ok(()) };
-        args.push(id.to_string());
+        match pickui(&tasks) {
+            Some(id) => args.push(id.to_string()),
+            _ => return Ok(())
+        };
     }
 
     for arg in args {
@@ -96,13 +98,13 @@ pub fn del(mut args: Vec<String>) -> Result<(), String> {
             let task = jsonlhandler::del(id)?;
             println!("タスク [{}] を削除しました", task.content);
         } else {
-            return Err(format!("{} は数値ではありません", arg).to_string())
+            return Err(format!("{} は数値ではありません", arg))
         };
     }
     Ok(())
 }
 
-pub fn data_edit() -> Result<(), String> {
+fn data_edit() -> Result<(), String> {
     if edit::edit_file(Path::new("./taskeep.jsonl")).is_err() {
         return Err("ファイルをエディタで開けませんでした".to_string());
     }
@@ -113,7 +115,7 @@ pub fn data_edit() -> Result<(), String> {
 fn pickui(tasks: &[jsonlhandler::Task]) -> Option<usize> {
     let options = MenuOptions {
         title:"Tasks".to_string(),
-        items:tasks.iter().map(|t| format!("[{:>3}] {}", t.id, t.content).to_string()).collect(),
+        items:tasks.iter().map(|t| format!("{:<3}: {}", t.id, t.content)).collect(),
         enable_command_mode:false,
     };
 
