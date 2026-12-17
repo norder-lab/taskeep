@@ -54,6 +54,7 @@ pub fn add(args: Vec<String>) -> Result<(), String>{
     if args.is_empty() { return Err("Contents is None".to_string()) }
 
     jsonlhandler::add(&args[0])?;
+    println!("タスクに [{}] を追加しました", args[0]);
 
     Ok(())
 }
@@ -80,36 +81,38 @@ pub fn all() -> Result<(), String> {
     Ok(())
 }
 
-pub fn done(args: Vec<String>) -> Result<(), String> {
+pub fn done(mut args: Vec<String>) -> Result<(), String> {
     if args.is_empty() {
         let tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
-        let id = match pickui(tasks) { Some(i) => i, _ => return Ok(()) };
-        jsonlhandler::done(id)?;
-    } else {
-        for arg in args {
-            if let Ok(id) = arg.parse::<usize>() {
-                jsonlhandler::done(id)?;
-            } else {
-                return Err(format!("{} は数値ではありません", arg).to_string())
-            };
-        }
+        let id = match pickui(&tasks) { Some(i) => i, _ => return Ok(()) };
+        args.push(id.to_string());
+    }
+
+    for arg in args {
+        if let Ok(id) = arg.parse::<usize>() {
+            let task = jsonlhandler::done(id)?;
+            println!("タスク [{}] を完了しました", task.content);
+        } else {
+            return Err(format!("{} は数値ではありません", arg).to_string())
+        };
     }
     Ok(())
 }
 
-pub fn del(args: Vec<String>) -> Result<(), String> {
+pub fn del(mut args: Vec<String>) -> Result<(), String> {
     if args.is_empty() {
         let tasks: Vec<jsonlhandler::Task> = jsonlhandler::get()?;
-        let id = match pickui(tasks) { Some(i) => i, _ => return Ok(()) };
-        jsonlhandler::del(id)?;
-    } else {
-        for arg in args {
-            if let Ok(id) = arg.parse::<usize>() {
-                jsonlhandler::del(id)?;
-            } else {
-                return Err(format!("{} は数値ではありません", arg).to_string())
-            };
-        }
+        let id = match pickui(&tasks) { Some(i) => i, _ => return Ok(()) };
+        args.push(id.to_string());
+    }
+
+    for arg in args {
+        if let Ok(id) = arg.parse::<usize>() {
+            let task = jsonlhandler::del(id)?;
+            println!("タスク [{}] を削除しました", task.content);
+        } else {
+            return Err(format!("{} は数値ではありません", arg).to_string())
+        };
     }
     Ok(())
 }
@@ -122,7 +125,7 @@ pub fn data_edit() -> Result<(), String> {
 }
 
 // Taskベクタを受け取り、選択したidを返す
-fn pickui(tasks: Vec<jsonlhandler::Task>) -> Option<usize> {
+fn pickui(tasks: &[jsonlhandler::Task]) -> Option<usize> {
     let options = MenuOptions {
         title:"Tasks".to_string(),
         items:tasks.iter().map(|t| format!("[{:>3}] {}", t.id, t.content).to_string()).collect(),

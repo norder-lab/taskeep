@@ -2,7 +2,7 @@ use chrono::{Local, DateTime};
 use jellie::{Error, JsonlFile}; 
 use serde::{Serialize, Deserialize};
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Clone)]
 pub struct Task {
     pub id: usize,
     pub done: bool,
@@ -32,19 +32,21 @@ pub fn add(content: &str) -> Result<(), String> {
     Ok(())
 }
 
-pub fn del(id: usize) -> Result<(), String> {
+pub fn del(id: usize) -> Result<Task, String> {
     let jfile: JsonlFile = JsonlFile::new("./taskeep.jsonl");
 
     let mut tasks: Vec<Task> = get()?;
 
-    if let Some(pos) = tasks.iter().position(|t| t.id == id) {
-        tasks.remove(pos);
-    } else {
-        return Err(format!("対象id( {} )が見つかりませんでした", id));
-    }
+    let pos = match tasks.iter().position(|t| t.id == id) {
+        Some(p) => p,
+        _ => return Err(format!("対象id( {} )が見つかりませんでした", id))
+    };
+
+    tasks.remove(pos);
+
     if jfile.write(&tasks).is_err() { return Err("タスクの更新に失敗しました".to_string()) };
 
-    Ok(())
+    Ok(tasks[pos].clone())
 }
 
 pub fn get() -> Result<Vec<Task>, String> {
@@ -55,18 +57,20 @@ pub fn get() -> Result<Vec<Task>, String> {
     }
 }
 
-pub fn done(id: usize) -> Result<(), String> {
+pub fn done(id: usize) -> Result<Task, String> {
     let jfile: JsonlFile = JsonlFile::new("./taskeep.jsonl");
 
     let mut tasks: Vec<Task> = get()?;
 
-    if let Some(t) = tasks.iter_mut().find(|t| t.id == id) {
-        t.done = true;
-    } else {
-        return Err(format!("対象id( {} )が見つかりませんでした", id).to_string())
-    }
+    let task = match tasks.iter_mut().find(|t| t.id == id) {
+        Some(t) => t,
+        _ => return Err(format!("対象id( {} )が見つかりませんでした", id))
+    };
+
+    task.done = true;
+    let task = task.clone();
 
     if jfile.write(&tasks).is_err() { return Err("タスクの更新に失敗しました".to_string()) };
 
-    Ok(())
+    Ok(task)
 }
